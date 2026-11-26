@@ -1,0 +1,30 @@
+[
+    {
+        "scenarioName": "Valid Login",
+        "username": "standard_user",
+        "password": "secret_sauce",
+        "isSuccess": true,
+        "expectedErrorMessage": ""
+    },
+    {
+        "scenarioName": "Locked Out User",
+        "username": "locked_out_user",
+        "password": "secret_sauce",
+        "isSuccess": false,
+        "expectedErrorMessage": "Epic sadface: Sorry, this user has been locked out."
+    },
+    {
+        "scenarioName": "Invalid password",
+        "username": "standard_user",
+        "password": "wrong_password",
+        "isSuccess": false,
+        "expectedErrorMessage": "Epic sadface: Username and password do not match any user in this service"
+    },
+    {
+        "scenarioName": "Empty username field",
+        "username": "",
+        "password": "secret_sauce",
+        "isSuccess": false,
+        "expectedErrorMessage": "Epic sadface: Username is required"
+    }
+]
