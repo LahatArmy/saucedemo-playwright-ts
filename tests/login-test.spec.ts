@@ -1,43 +1,31 @@
 import {test, expect} from '@playwright/test';
 import {LoginPage} from '../pages/LoginPage';
+import loginScenarios from '../data/loginData.json';
 
-interface UserAccount {
-  username: string;
-  password: string;
+interface ValidUserAccount {
+    scenarioName: string;
+    username: string;
+    password: string;
 }
 
+interface LoginData {
+    validUsers: ValidUserAccount[];
+}
+
+const validLogin: LoginData = loginScenarios; 
+
 test.describe('Auth SauceDemo ', () => {
-    let loginPage: LoginPage;
-
-    test.beforeEach(async ({ page }) => {
-        loginPage = new LoginPage(page);
+    for(const user of validLogin.validUsers){
+        test(`Scenario: ${user.scenarioName}`, async ({ page, baseURL }) => {
+       const loginPage = new LoginPage(page);
         await loginPage.init();
-    });
+        await loginPage.login(user.username, user.password);
 
-    test('Login with valid credentials', async ({ page }) => {
-        const standardUser: UserAccount = {
-            username: 'standard_user',
-            password: 'secret_sauce'
-        };
-
-        await loginPage.login(standardUser.username, standardUser.password);
-
-        await expect(page).toHaveURL('https://www.saucedemo.com/inventory.html');
+        await expect(page).toHaveURL(`${baseURL}/inventory.html`);
         await expect(page.getByText('Products')).toBeVisible();
-
-        console.log('Login successful with valid credentials');
+        console.log(`Login successful for scenario: ${user.scenarioName}`);
     });
-
-    test('Login with invalid credentials', async ({ page }) => {
-        const invalidUser: UserAccount = {
-            username: 'standard_user',
-            password: 'invalid_password'
-        };
-
-        await loginPage.login(invalidUser.username, invalidUser.password);
-        await loginPage.verifyErrorMessage('Epic sadface: Username and password do not match any user in this service');
-
-    });
-
+    }
 });
+
 

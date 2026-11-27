@@ -2,33 +2,50 @@ import {test, expect} from '@playwright/test';
 import {LoginPage} from '../pages/LoginPage';
 import loginScenarios from '../data/loginData.json';
 
-interface LoginTestCase {
+interface ValidLoginTestCase {
     scenarioName: string;
     username: string;
     password: string;
-    isSuccess: boolean;
+}
+
+interface InvalidLoginTestCase {
+    scenarioName: string;
+    username: string;
+    password: string;
     expectedErrorMessage: string;
 }
 
-const testCases: LoginTestCase[] = loginScenarios;
+interface LoginData {
+    validUsers: ValidLoginTestCase[];
+    invalidUsers: InvalidLoginTestCase[];
+}
+
+const testData: LoginData = loginScenarios;
 
 test.describe('Login Scenarios from JSON Data', () => {
 
-    for (const testCase of testCases) {
-        test(`Scenario: ${testCase.scenarioName}`, async ({ page }) => {
+    for (const user of testData.validUsers){
+        test(`Scenario: ${user.scenarioName}`, async ({ page, baseURL }) => {
             const loginPage = new LoginPage(page);
             await loginPage.init();
-            await loginPage.login(testCase.username, testCase.password);
+            await loginPage.login(user.username, user.password);
 
-            if(testCase.isSuccess){
-                await expect(page).toHaveURL('https://www.saucedemo.com/inventory.html');
-                await expect(page.getByText('Products')).toBeVisible();
-                console.log(`Login successful for scenario: ${testCase.scenarioName}`);
-            } else {
-                await expect(page).toHaveURL('https://www.saucedemo.com');
-                await loginPage.verifyErrorMessage(testCase.expectedErrorMessage);
-                console.log(`Login failed for scenario: ${testCase.scenarioName} with expected error message: ${testCase.expectedErrorMessage}`);
-            }
+            await expect(page).toHaveURL(`${baseURL}/inventory.html`);
+            await expect(page.getByText('Products')).toBeVisible();
+            console.log(`Login successful for scenario: ${user.scenarioName}`);
+
         });
+    }
+
+    for (const user of testData.invalidUsers){
+        test(`Scenario: ${user.scenarioName}`, async ({ page, baseURL }) => {
+            const loginPage = new LoginPage(page);
+            await loginPage.init();
+            await loginPage.login(user.username, user.password);
+
+            await expect(page).toHaveURL(`${baseURL}/`);
+            await loginPage.verifyErrorMessage(user.expectedErrorMessage);
+            console.log(`Login failed for scenario: ${user.scenarioName} with expected error message: ${user.expectedErrorMessage}`);
+            });
     }
 });
